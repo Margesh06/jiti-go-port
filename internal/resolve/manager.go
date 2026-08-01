@@ -44,17 +44,18 @@ func NewManager() *Manager {
 func (m *Manager) Resolve(root, fromDir, spec string, aliases map[string]string) (string, error) {
 	target := applyAlias(spec, aliases)
 
-	var raw string
-	switch {
-	case filepath.IsAbs(target):
-		raw = target
-	case strings.HasPrefix(target, "."):
+	// Anything reaching here is already known to be a file path, never a
+	// genuine bare npm-package specifier: the importer graph walk already
+	// filters those out before ever calling Import/Resolve for a non-entry
+	// spec (shouldPreload), and the entry spec itself always comes from
+	// the wire protocol's own `path` field (a path.relative()-style value,
+	// which is a perfectly valid relative path even though it never has a
+	// leading "./" — that convention exists only for JS source, to tell
+	// relative imports apart from npm packages, and doesn't apply to a
+	// field whose whole purpose is already "this is a file path").
+	raw := target
+	if !filepath.IsAbs(target) {
 		raw = filepath.Join(fromDir, target)
-	default:
-		return "", &protocol.Error{
-			Code:    protocol.CodeModuleNotFound,
-			Message: "bare specifiers are not resolved by the Go importer",
-		}
 	}
 
 	candidate, err := probeCandidates(raw)
