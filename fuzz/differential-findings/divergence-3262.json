@@ -1,0 +1,12 @@
+{
+  "iteration": 3262,
+  "source": "const value! = null as any;\nconsole.log(value?.foo?.bar ?? \"fallback\");",
+  "port": {
+    "ok": false,
+    "error": "ParseError: Expected \":\" but found \"=\" "
+  },
+  "oracle": {
+    "ok": true,
+    "code": "\"use strict\";const value = null;\nconsole.log(value?.foo?.bar ?? \"fallback\");"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "iteration": 69818,
+  "source": "type Pair<T> = [T?, T];\nconst pair: Pair<string> = [\"a\", \"b\"];\nconsole.log(pair);",
+  "port": {
+    "ok": true,
+    "code": "const pair = [\"a\", \"b\"];\nconsole.log(pair);\n",
+    "stamp": {
+      "esbuild_api": "0.25.0",
+      "build_id": "dev",
+      "cache": "miss"
+    }
+  },
+  "oracle": {
+    "ok": false,
+    "error": "exports.__JITI_ERROR__ = {\"filename\":\"fuzz.ts\",\"line\":1,\"column\":20,\"code\":\"ParseError\",\"message\":\"A required element cannot follow an optional element. \"}"
+  }
+}

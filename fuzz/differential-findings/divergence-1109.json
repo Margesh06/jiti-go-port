@@ -1,0 +1,12 @@
+{
+  "iteration": 1109,
+  "source": "function tag(target: any) {}~@tag\nclass Widget {}\nconsole.log(Widget.name);",
+  "port": {
+    "ok": false,
+    "error": "ParseError: TypeScript experimental decorators cannot be used in expression position "
+  },
+  "oracle": {
+    "ok": true,
+    "code": "\"use strict\";var _class;function tag(target) {}~(tag(_class = class\nWidget {}) || _class);\nconsole.log(Widget.name);"
+  }
+}

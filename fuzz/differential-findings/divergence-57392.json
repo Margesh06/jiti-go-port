@@ -1,0 +1,17 @@
+{
+  "iteration": 57392,
+  "source": "interface!Point { x: number; y?: number }\nconst p: Point = { x: 1 };\nconsole.log(p);",
+  "port": {
+    "ok": true,
+    "code": "const p = { x: 1 };\nconsole.log(p);\n",
+    "stamp": {
+      "esbuild_api": "0.25.0",
+      "build_id": "dev",
+      "cache": "miss"
+    }
+  },
+  "oracle": {
+    "ok": false,
+    "error": "exports.__JITI_ERROR__ = {\"filename\":\"fuzz.ts\",\"line\":1,\"column\":9,\"code\":\"ParseError\",\"message\":\"'interface' declarations must be followed by an identifier. \"}"
+  }
+}

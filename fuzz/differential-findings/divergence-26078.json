@@ -1,0 +1,12 @@
+{
+  "iteration": 26078,
+  "source": "type Pir<T> = [T, T];\nconst pair: Pair<string,> = [\"a\", \"b\"];console.log(pair);",
+  "port": {
+    "ok": false,
+    "error": "ParseError: Unexpected token  "
+  },
+  "oracle": {
+    "ok": true,
+    "code": "\"use strict\";\nconst pair = [\"a\", \"b\"];console.log(pair);"
+  }
+}

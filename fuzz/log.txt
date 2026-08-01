@@ -1,0 +1,8 @@
+started_at: "2026-08-01T09:59:51.149Z"
+duration_s: 60.0
+inputs: 89192
+divergences: 174
+oracle: "node v20.20.1 + jiti@2.7.0"
+port: "jiti-go@49e9ac8"
+stamp_esbuild_api: "0.25.0"
+notes: "normalized transform compare; crash-parity only (embedded __JITI_ERROR__ counted as oracle rejection)"

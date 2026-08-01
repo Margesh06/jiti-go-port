@@ -1,0 +1,17 @@
+{
+  "iteration": 43355,
+  "source": "async ,function run() {\n  const v = await> Promise.resolve(7);\n  console.log(v);\n}\nrn();",
+  "port": {
+    "ok": true,
+    "code": "async, function run() {\n  const v = await > Promise.resolve(7);\n  console.log(v);\n};\nrn();\n",
+    "stamp": {
+      "esbuild_api": "0.25.0",
+      "build_id": "dev",
+      "cache": "miss"
+    }
+  },
+  "oracle": {
+    "ok": false,
+    "error": "exports.__JITI_ERROR__ = {\"filename\":\"fuzz.ts\",\"line\":2,\"column\":12,\"code\":\"ParseError\",\"message\":\"Unexpected reserved word 'await'. \"}"
+  }
+}

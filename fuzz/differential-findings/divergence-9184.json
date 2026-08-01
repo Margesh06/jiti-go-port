@@ -1,0 +1,17 @@
+{
+  "iteration": 9184,
+  "source": "class Vector {\n  constructor(public \nx: number, public y: number) {}\n  length() { return Math.hypot(this.x, this.y); }\n}\nconsole.log(new Vector(3, 4).length());",
+  "port": {
+    "ok": true,
+    "code": "class Vector {\n  constructor(x, y) {\n    this.x = x;\n    this.y = y;\n  }\n  length() {\n    return Math.hypot(this.x, this.y);\n  }\n}\nconsole.log(new Vector(3, 4).length());\n",
+    "stamp": {
+      "esbuild_api": "0.25.0",
+      "build_id": "dev",
+      "cache": "miss"
+    }
+  },
+  "oracle": {
+    "ok": false,
+    "error": "exports.__JITI_ERROR__ = {\"filename\":\"fuzz.ts\",\"line\":2,\"column\":14,\"code\":\"ParseError\",\"message\":\"Unexpected reserved word 'public'. \"}"
+  }
+}
