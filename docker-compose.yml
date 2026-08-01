@@ -1,0 +1,7 @@
+# Fill at kickoff. One-command path for judges.
+services:
+  jiti-go:
+    build: .
+    image: jiti-go:local
+    # Daemon is usually spawned by adapter; this image proves the binary builds.
+    command: ["--help"]

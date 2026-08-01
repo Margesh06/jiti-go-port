@@ -1,0 +1,9 @@
+# Fill after ≥60s differential run
+started_at: "YYYY-MM-DDTHH:MM:SSZ"
+duration_s: 60
+inputs: 0
+divergences: 0
+oracle: "node+jiti@SOURCE_SHA"
+port: "jiti-go@PORT_SHA"
+stamp_esbuild_api: "PINNED"
+notes: "normalized transform compare; stamp.cache logged"

@@ -1,0 +1,14 @@
+# Binaries / local tool caches — adjust at kickoff
+/bin/
+/dist/
+/node_modules/
+/coverage/
+*.exe
+*.test
+.DS_Store
+.env
+.env.*
+fuzz/log.txt
+!fuzz/log.txt.example
+bench/results.json
+!bench/results.json.example
