@@ -7,5 +7,5 @@ source_sha = "fd3bb289b75ed207edfb686d671ed50144f7e90f"
 source_loc = 3818
 measured_at = "2026-07-31T18:00:00Z"
 team = ["Suraj-H", "Margesh06"]
-port_repo = "https://github.com/Suraj-H/jiti-go"
+port_repo = "https://github.com/Margesh06/jiti-go-port"
 notes = "Track C primary lock (ADR-0005). Freeze scope from docs/port-mortem/plans/jiti-day0.md. Never fall back to Node jiti inside the adapter."
