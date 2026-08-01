@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"regexp"
 
-	"github.com/Suraj-H/jiti-go/internal/protocol"
-	"github.com/Suraj-H/jiti-go/internal/transform"
+	"github.com/Margesh06/jiti-go-port/internal/protocol"
+	"github.com/Margesh06/jiti-go-port/internal/transform"
 )
 
 // maxGraphModules bounds one graph walk so a pathological cyclic or

@@ -5,11 +5,11 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Suraj-H/jiti-go/internal/cache"
-	"github.com/Suraj-H/jiti-go/internal/importer"
-	"github.com/Suraj-H/jiti-go/internal/protocol"
-	"github.com/Suraj-H/jiti-go/internal/resolve"
-	"github.com/Suraj-H/jiti-go/internal/transform"
+	"github.com/Margesh06/jiti-go-port/internal/cache"
+	"github.com/Margesh06/jiti-go-port/internal/importer"
+	"github.com/Margesh06/jiti-go-port/internal/protocol"
+	"github.com/Margesh06/jiti-go-port/internal/resolve"
+	"github.com/Margesh06/jiti-go-port/internal/transform"
 )
 
 func newTestManager() *Manager {

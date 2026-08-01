@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Suraj-H/jiti-go/internal/protocol"
+	"github.com/Margesh06/jiti-go-port/internal/protocol"
 )
 
 func write(t *testing.T, path, body string) {

@@ -9,7 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Suraj-H/jiti-go/internal/protocol"
+	"github.com/Margesh06/jiti-go-port/internal/protocol"
 )
 
 // candidateExtensions is the order Node itself tries when a specifier has

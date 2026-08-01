@@ -15,7 +15,7 @@ COPY . .
 # silently-wrong fallback here would mean every image stamps "dev" regardless
 # of what BUILD_ID was actually asked for.
 ARG BUILD_ID=dev
-RUN CGO_ENABLED=0 go build -ldflags="-X github.com/Suraj-H/jiti-go/internal/protocol.BuildID=${BUILD_ID}" -o /out/jiti-go ./cmd/jiti-go
+RUN CGO_ENABLED=0 go build -ldflags="-X github.com/Margesh06/jiti-go-port/internal/protocol.BuildID=${BUILD_ID}" -o /out/jiti-go ./cmd/jiti-go
 
 FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/jiti-go /usr/local/bin/jiti-go

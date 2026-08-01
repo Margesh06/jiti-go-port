@@ -4,7 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/Suraj-H/jiti-go/internal/transform"
+	"github.com/Margesh06/jiti-go-port/internal/transform"
 )
 
 func TestImportGraphWalksNestedTypeScript(t *testing.T) {

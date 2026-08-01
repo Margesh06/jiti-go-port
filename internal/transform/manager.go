@@ -10,7 +10,7 @@ import (
 
 	"github.com/evanw/esbuild/pkg/api"
 
-	"github.com/Suraj-H/jiti-go/internal/protocol"
+	"github.com/Margesh06/jiti-go-port/internal/protocol"
 )
 
 // maxErrorMessageLen caps esbuild error text in responses, so a pathological

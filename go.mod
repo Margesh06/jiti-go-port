@@ -1,4 +1,4 @@
-module github.com/Suraj-H/jiti-go
+module github.com/Margesh06/jiti-go-port
 
 go 1.22
 
