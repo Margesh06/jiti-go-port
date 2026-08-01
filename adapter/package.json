@@ -1,0 +1,13 @@
+{
+  "name": "jiti",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./facade.mjs"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4",
+    "fast-glob": "^3.3.3",
+    "tinyexec": "^1.2.4"
+  }
+}

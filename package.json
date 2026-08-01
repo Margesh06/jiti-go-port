@@ -1,0 +1,41 @@
+{
+  "name": "jiti-go",
+  "private": true,
+  "scripts": {
+    "build": "go build -o bin/jiti-go ./cmd/jiti-go",
+    "test:smoke": "node --experimental-vm-modules --test adapter/smoke.test.mjs",
+    "test:original": "vitest run --config vitest.config.mjs",
+    "bench": "go test ./internal/transform ./internal/importer -run ^$ -bench=. -benchtime=2s -count=3",
+    "fuzz:decode": "go test ./internal/protocol -run ^$ -fuzz=FuzzDecode -fuzztime=${FUZZ_TIME:-60s}",
+    "fuzz:path": "go test ./internal/protocol -run ^$ -fuzz=FuzzPathWithinRoot -fuzztime=${FUZZ_TIME:-60s}",
+    "fuzz:differential": "node fuzz/differential.mjs 60",
+    "docker:build": "docker build --build-arg BUILD_ID=${BUILD_ID:-docker} -t jiti-go:latest .",
+    "docker:smoke": "printf '{\"id\":\"1\",\"op\":\"hello\"}\\n' | docker run --rm -i jiti-go:latest daemon | node -e 'const fs=require(\"node:fs\");const want=process.env.BUILD_ID||\"docker\";const reply=JSON.parse(fs.readFileSync(0,\"utf8\"));if(!reply.ok||reply.stamp?.build_id!==want)process.exit(1)'"
+  },
+  "devDependencies": {
+    "fast-glob": "^3.3.3",
+    "tinyexec": "^1.2.4",
+    "vitest": "^3.2.4",
+    "typescript": "5.7.3",
+    "acorn": "^8.11.0",
+    "config": "^3.3.12",
+    "consola": "^3.2.3",
+    "defu": "^6.1.4",
+    "destr": "^2.0.3",
+    "estree-walker": "^3.0.3",
+    "etag": "^1.8.1",
+    "is-installed-globally": "^1.0.0",
+    "mime": "^4.0.1",
+    "moment-timezone": "^0.5.45",
+    "nano-jsx": "^0.1.0",
+    "preact": "^10.19.6",
+    "preact-render-to-string": "^6.3.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "vue": "^3.4.15",
+    "zod": "^3.22.4"
+  },
+  "dependencies": {
+    "reflect-metadata": "^0.2.1"
+  }
+}
