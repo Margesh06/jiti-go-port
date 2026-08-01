@@ -1,7 +1,14 @@
-# Fill at kickoff. One-command path for judges.
+# One-command build-verification path for judges: `docker compose up --build`
+# builds the image and starts the daemon. The daemon reads NDJSON requests
+# from stdin — normally the adapter spawns it, not compose — so with
+# nothing piped in it just sits idle waiting for a request; that's the
+# expected, correct behavior for `jiti-go daemon`, not a hang. `--help`
+# would exit 1: this binary's only valid argument is "daemon".
+# For an actual request/response round trip in one command, see
+# `make docker-smoke` (pipes a real hello and checks the stamped reply).
 services:
   jiti-go:
     build: .
     image: jiti-go:local
-    # Daemon is usually spawned by adapter; this image proves the binary builds.
-    command: ["--help"]
+    command: ["daemon"]
+    stdin_open: true

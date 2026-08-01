@@ -1,0 +1,20 @@
+{
+  "source": {
+    "name": "unjs/jiti",
+    "url": "https://github.com/unjs/jiti",
+    "sha": "fd3bb289b75ed207edfb686d671ed50144f7e90f"
+  },
+  "port": {
+    "name": "jiti-go",
+    "sha": "49e9ac8"
+  },
+  "metrics": {
+    "startup_ms": 6.2,
+    "transform_p50_ms": 0.26,
+    "transform_p99_ms": 1.1,
+    "cache_hit_p99_ms": 0.128,
+    "throughput_per_s": 19859.5,
+    "rss_mb": 19.19
+  },
+  "methodology": "see methodology.md"
+}
