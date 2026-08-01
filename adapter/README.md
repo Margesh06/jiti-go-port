@@ -4,37 +4,39 @@ Goal: hashed `tests/original/` pass against **jiti-go** without embedding Node i
 
 ## Contract (anti-cheat)
 
-1. Long-lived Go process: `jiti-go daemon` (NDJSON over stdio).
-2. Node facade is the **only** resolvable `jiti` in the Vitest process.
-3. Boot assert: `require.resolve('jiti')` → facade path.
-4. Daemon connect/timeout/**must throw** — never catch-and-delegate to `node_modules/jiti`.
-5. Inject the same probe into Vitest worker forks.
-6. Handshake `hello` pins `stamp.esbuild_api` + `stamp.build_id`; mismatch fails the suite.
+1. Long-lived Go process: `jiti-go daemon` (NDJSON over stdio) — `client.mjs`.
+2. `adapter/package.json` declares `"name": "jiti"`, so Node's own
+   package-self-reference resolution makes the bare specifier `"jiti"`
+   resolve to `facade.mjs` from anywhere inside this repo — the only
+   resolvable `jiti` there is.
+3. Boot assert: `facade.mjs`'s own module-level `assertFacadeResolution()`
+   calls `require.resolve('jiti')` and throws unless it lands back on
+   itself — runs once per process, and again per Vitest worker via
+   `vitest.setup.mjs`.
+4. Daemon connect/timeout/stamp-mismatch all **throw** — `client.mjs` never
+   catches and silently falls back to anything else. Verified directly in
+   `smoke.test.mjs` (dead daemon, stamp drift, and no-response-ever cases).
+5. `client.mjs`'s handshake `hello` pins `stamp.esbuild_api` +
+   `stamp.build_id`; every later response is checked against that pin, and
+   a mismatch fails the whole session rather than serving stale output.
 
-Wire format: [jiti-go-design.md](../../../port-mortem/plans/jiti-go-design.md) · E2E: [jiti-go-e2e-setup.md](../../../port-mortem/plans/jiti-go-e2e-setup.md)
-
-## Kickoff files to add here
+## What's actually here
 
 ```text
 adapter/
-  package.json          # vitest; no dependency on real "jiti" for runtime
-  package.json exports  # "./" → ./facade.mjs
-  facade.mjs            # createJiti / import / transform / CLI → NDJSON client
-  client.mjs            # spawn/attach jiti-go daemon; hard-fail on miss
-  vitest.config.mjs     # poolOptions forks execArgv preload probe
+  package.json        # name: "jiti" (the anti-cheat premise); no runtime dep on real jiti
+  client.mjs           # DaemonClient: spawn/attach jiti-go daemon, stamp pinning, idle-unref
+  eval-helpers.mjs      # vm-modules gating, Module-namespace demodularize, decorator-metadata shim
+  eval.mjs             # evaluateGraph(): vm.SourceTextModule (ESM) / compileFunction (CJS)
+  facade.mjs           # createJiti(): transform/import/require, native-passthrough, anti-cheat
+  smoke.test.mjs       # node --test: 10 cases covering every anti-cheat guarantee above
+  vitest.setup.mjs     # imports facade.mjs once per Vitest worker, so a broken resolution fails loudly and early
 ```
 
-## package.json sketch (fill at kickoff)
+`vitest.config.mjs` (repo root) aliases the bare specifier `jiti` and the
+frozen suite's own `../lib/jiti.mjs` import to `adapter/facade.mjs`, and
+loads `adapter/vitest.setup.mjs` before any test file runs.
 
-```json
-{
-  "name": "jiti-go-adapter",
-  "private": true,
-  "type": "module",
-  "exports": { ".": "./facade.mjs" },
-  "scripts": { "test": "vitest run" },
-  "devDependencies": { "vitest": "^3.0.0" }
-}
-```
-
-Do **not** list `jiti` as a runtime dependency. Original suite must resolve the facade via Vitest alias / `NODE_PATH` / package override — document the chosen remap in DECISIONS.md without editing hashed test files.
+Do **not** list `jiti` as a runtime dependency anywhere in this repo — the
+anti-cheat premise depends on there being no other package by that name for
+Node to find.
