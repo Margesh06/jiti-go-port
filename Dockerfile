@@ -1,18 +1,22 @@
 # syntax=docker/dockerfile:1
-# One-command build for jiti-go. Fill at kickoff. No secrets.
+# One-command build for jiti-go's daemon: `docker build -t jiti-go .` /
+# `make docker`. The image ships only the static binary — everything a
+# `daemon` process over stdio needs, nothing a Node adapter/tests would
+# (those run from the host, against `docker run ... daemon`).
 
 FROM golang:1.22-bookworm AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -ldflags="-X github.com/Suraj-H/jiti-go/internal/protocol.BuildID=$(git rev-parse --short HEAD 2>/dev/null || echo dev)" -o /out/jiti-go ./cmd/jiti-go
+# Threaded through from --build-arg (package.json's docker:build/docker:smoke
+# scripts pass one), not derived from `git rev-parse` inside the build
+# context — the build stage has no .git-aware git identity guarantee, and a
+# silently-wrong fallback here would mean every image stamps "dev" regardless
+# of what BUILD_ID was actually asked for.
+ARG BUILD_ID=dev
+RUN CGO_ENABLED=0 go build -ldflags="-X github.com/Suraj-H/jiti-go/internal/protocol.BuildID=${BUILD_ID}" -o /out/jiti-go ./cmd/jiti-go
 
-FROM debian:bookworm-slim
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
-  && rm -rf /var/lib/apt/lists/*
+FROM gcr.io/distroless/static-debian12:nonroot
 COPY --from=build /out/jiti-go /usr/local/bin/jiti-go
-WORKDIR /app
-COPY adapter/ /app/adapter/
-COPY tests/ /app/tests/
 ENTRYPOINT ["/usr/local/bin/jiti-go"]
