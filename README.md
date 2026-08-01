@@ -2,12 +2,11 @@
 
 > **Source:** https://github.com/unjs/jiti @ `fd3bb28`  
 > **Target:** Go  
-> **Team:** Suraj-H, Margesh06  
-> **Design:** see prep repo `docs/port-mortem/plans/jiti-go-design.md`
+> **Team:** Suraj-H, Margesh06
 
 ## Why this port
 
-Track C primary lock after Discord ruled 3k–8k (ADR-0005). Frozen subset + transform-first Go daemon via esbuild native API; Node only as Vitest adapter host — never inside Go (Rule 05).
+[jiti](https://github.com/unjs/jiti) is Node's runtime TypeScript/ESM loader — it transforms and evaluates modules on the fly instead of requiring a build step. This port keeps that shape but moves the actual transform engine into a long-lived Go daemon built on esbuild's native Go API, talking to a thin Node adapter over an NDJSON protocol on stdio. Node only ever hosts the original test suite and evaluates the transformed output (`vm.SourceTextModule`/`compileFunction`) — it never runs any part of the transform itself, and the Go binary never embeds or shells out to a JS runtime for its own logic. If the daemon is down, the adapter throws; it never silently falls back to a real npm `jiti` install.
 
 ## One-command build
 
