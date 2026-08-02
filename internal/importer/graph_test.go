@@ -168,11 +168,11 @@ func TestImportGraphDoesNotPromoteWhenNoESMSibling(t *testing.T) {
 	}
 }
 
-// forceESM (Decision 30's second promotion trigger): bare pure-ESM npm
-// dependencies are invisible to this graph walk (shouldPreload skips bare
-// specifiers), so only the adapter — which can actually probe Node's own
-// require() resolution — can decide this is needed. The graph must still
-// honor an explicit request to promote regardless of what it can see.
+// forceESM exists because bare pure-ESM npm dependencies are invisible to
+// this graph walk (shouldPreload skips bare specifiers), so only the
+// adapter — which can actually probe Node's own require() resolution — can
+// decide this is needed. The graph must still honor an explicit request to
+// promote regardless of what it can see.
 func TestImportGraphForceESMPromotesEvenWithoutVisibleSibling(t *testing.T) {
 	t.Parallel()
 

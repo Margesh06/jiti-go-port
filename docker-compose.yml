@@ -1,5 +1,5 @@
-# One-command build-verification path for judges: `docker compose up --build`
-# builds the image and starts the daemon. The daemon reads NDJSON requests
+# One-command build verification: `docker compose up --build` builds the
+# image and starts the daemon. The daemon reads NDJSON requests
 # from stdin — normally the adapter spawns it, not compose — so with
 # nothing piped in it just sits idle waiting for a request; that's the
 # expected, correct behavior for `jiti-go daemon`, not a hang. `--help`

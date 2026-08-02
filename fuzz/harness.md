@@ -63,8 +63,8 @@ comparison is about real parser disagreement.
 
 ### Latest run (see `log.txt` for the machine-readable summary)
 
-89,192 iterations in 60s, 174 divergences (0.20%). **Zero-divergence bonus
-not claimed** — these are real, reproducible parser disagreements, not
+89,192 iterations in 60s, 174 divergences (0.20%). **Not claiming zero
+divergences** — these are real, reproducible parser disagreements, not
 harness noise. All 174 collapse into 13 distinct message signatures (kept
 as sample reproducers in `differential-findings/`, one per signature; the
 rest were pruned since they're byte-for-byte the same pattern at a
@@ -94,7 +94,7 @@ exactly with `node fuzz/differential.mjs 60` (fixed PRNG seed `0xc0ffee`);
 wall-clock iteration count varies slightly run to run, the mutation
 sequence itself does not.
 
-## Rule 05
+## Constraint: no Node runtime inside Go
 
 The oracle may use Node outside the Go binary purely for comparison. Go
 itself must never FFI/shell to Node for its own logic — the daemon's own

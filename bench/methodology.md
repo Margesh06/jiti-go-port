@@ -52,7 +52,7 @@ binary, not the daemon's own startup cost. Four subsequent spawns of the
 same binary measured 5.97–6.48ms; `results.json` reports that steady-state
 number, and this paragraph is the disclosure of the number it replaced.
 
-## Suggested metrics (jiti-go)
+## Metrics measured
 
 1. Cold transform latency (p50/p99) on frozen fixture corpus. ✓
 2. Warm / cache-hit latency with `stamp.cache=hit`. ✓

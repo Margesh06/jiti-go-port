@@ -1,6 +1,6 @@
 // Package transform strips TypeScript/JSX and normalizes module format
 // using esbuild's native Go API — no Node, no Babel, no shelling out to a
-// separate compiler process (Rule 05: no Node runtime inside Go).
+// separate compiler process, and no Node runtime embedded in Go.
 package transform
 
 import (
