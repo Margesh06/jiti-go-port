@@ -25,13 +25,16 @@ corpus) rather than a synthetic snippet:
 | Throughput | back-to-back cache-hit `Import` calls over a fixed 2s window | ad hoc script, see below |
 | Startup | wall-clock from `spawn(bin/jiti-go daemon)` to the first parsed NDJSON reply | ad hoc script, see below |
 | RSS | daemon process RSS (`ps -o rss=`) after a small warm-up batch of real imports | ad hoc script, see below |
+| Concurrency soak | N independent daemon connections (mirroring N parallel Vitest workers) each firing concurrent transform+import request pairs for a sustained window, checked for response/request cross-talk, not just crashes | `bench/concurrency-soak.mjs` (`make bench-concurrency`) |
 
 `go test -bench` (via `make bench` / `npm run bench`) covers cold and warm
 latency continuously as regression benchmarks; throughput/startup/RSS were
 measured once via short one-off scripts (not committed — they just drive
 the same public `internal/*` APIs the daemon itself uses) to fill in
 `results.json`, since those three aren't naturally expressed as a
-`testing.B` loop.
+`testing.B` loop. `bench/concurrency-soak.mjs` *is* committed and reusable
+directly, since — unlike the single-shot ad hoc scripts above — a
+concurrency soak's whole value is being re-run, not just measured once.
 
 ## Protocol
 
@@ -53,7 +56,10 @@ number, and this paragraph is the disclosure of the number it replaced.
 
 1. Cold transform latency (p50/p99) on frozen fixture corpus. ✓
 2. Warm / cache-hit latency with `stamp.cache=hit`. ✓
-3. Throughput (transforms/s) under sequential warm calls. ✓ (single-client;
-   concurrent-client throughput is a natural follow-up, not measured here)
+3. Throughput (transforms/s) under sequential warm calls. ✓ single-client
+   (`BenchmarkImportWarm`); concurrent-client throughput and correctness
+   under load. ✓ see `concurrency-soak-log.txt` — 8 concurrent daemon
+   connections, 30s real run, 20,983 request rounds (41,966 individual
+   requests), **zero** cross-talk or errors.
 4. Daemon RSS after warm corpus. ✓
 5. Process startup time to first `hello` reply. ✓

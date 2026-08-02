@@ -1,7 +1,7 @@
 # Judges need ONE obvious build path (Docker or make build); everything
 # else here is a one-line entry point into the real command it wraps.
 
-.PHONY: build daemon test smoke test-original fuzz-decode fuzz-path fuzz-differential bench docker docker-smoke
+.PHONY: build daemon test smoke test-original fuzz-decode fuzz-path fuzz-differential bench bench-concurrency docker docker-smoke
 
 build:
 	go build -o bin/jiti-go ./cmd/jiti-go
@@ -29,6 +29,9 @@ fuzz-differential: build
 
 bench:
 	npm run bench
+
+bench-concurrency: build
+	npm run bench:concurrency
 
 docker:
 	npm run docker:build

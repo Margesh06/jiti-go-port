@@ -1,0 +1,9 @@
+started_at: "2026-08-02T09:25:59.850Z"
+duration_s: 30.0
+concurrency: 8
+total_rounds: 20983
+throughput_rounds_per_s: 699.1
+cross_talk_failures: 0
+transform_errors: 0
+import_errors: 0
+result: zero failures across the full soak

@@ -6,6 +6,7 @@
     "test:smoke": "node --experimental-vm-modules --test adapter/smoke.test.mjs",
     "test:original": "vitest run --config vitest.config.mjs",
     "bench": "go test ./internal/transform ./internal/importer -run ^$ -bench=. -benchtime=2s -count=3",
+    "bench:concurrency": "node bench/concurrency-soak.mjs 30 8",
     "fuzz:decode": "go test ./internal/protocol -run ^$ -fuzz=FuzzDecode -fuzztime=${FUZZ_TIME:-60s}",
     "fuzz:path": "go test ./internal/protocol -run ^$ -fuzz=FuzzPathWithinRoot -fuzztime=${FUZZ_TIME:-60s}",
     "fuzz:differential": "node fuzz/differential.mjs 60",

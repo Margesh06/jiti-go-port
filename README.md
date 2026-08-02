@@ -36,6 +36,7 @@ make fuzz-decode        # Go-native FuzzDecode, testing.F
 make fuzz-path          # Go-native FuzzPathWithinRoot, testing.F
 make fuzz-differential  # ≥60s vs. real npm jiti oracle; log → fuzz/log.txt
 make bench              # writes bench/results.json
+make bench-concurrency  # concurrency soak; log → bench/concurrency-soak-log.txt
 ```
 
 See `fuzz/harness.md` and `bench/methodology.md` for what each measures and
