@@ -116,6 +116,13 @@ make test-original
 
 Do **not** edit `tests/original/` (hashed at kickoff). Document any unavoidable exception in [DECISIONS.md](DECISIONS.md).
 
+```bash
+make verify-original-hash
+# Recomputes a SHA-256 over every file under tests/original/ and prints it —
+# compare against tests_original_sha256 in .port-mortem.toml to confirm the
+# suite hasn't been touched since kickoff.
+```
+
 ## Fuzz / bench
 
 ```bash
