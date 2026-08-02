@@ -134,3 +134,19 @@ make bench-concurrency  # concurrency soak; log → bench/concurrency-soak-log.t
 ```
 
 See `fuzz/harness.md` and `bench/methodology.md` for what each measures and the latest real run's results.
+
+## Two upstream bugs found in `unjs/jiti` itself
+
+While hardening this port against the real `jiti` package, we found and independently
+reproduced two genuine, pre-existing correctness bugs in upstream `jiti` (`fd3bb28`) —
+not in this port's own code, and not the parser-divergence findings from the fuzz
+harness above. Both are verified against a fresh build of the actual upstream repo, with
+a regression test for each that currently fails on `main`, proving the bug rather than
+just describing it. Full writeups: [`BUG_REPORT.md`](BUG_REPORT.md).
+
+| | Trigger | Failure mode |
+|---|---|---|
+| **`.import()` suppresses ESM circular TDZ** | any circular ESM/TS import graph where a value is read before its own module finishes initializing it | native Node throws `ReferenceError: Cannot access 'a' before initialization`; jiti silently succeeds and returns corrupted data (`"Bundefined"`) instead |
+| **`interopDefault`'s caching Proxy breaks live bindings** | a mutable export re-read after mutation, through jiti's default `interopDefault: true` | the Proxy added in `a467d31` (#421) permanently memoizes the first-read value — every later read of that property returns the same stale value forever |
+
+Upstream issue status: not yet filed as of this writing — filing is in progress.
