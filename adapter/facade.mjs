@@ -271,10 +271,10 @@ function callableFacade(facade) {
 
 /**
  * Anti-cheat: the bare specifier "jiti" must resolve to this facade, never
- * to a real installed npm jiti — a silent fallback there would fake the
- * Functionality score. Uses Node's own self-referencing-package resolution
- * (this module's nearest package.json declares name "jiti"), so it holds
- * regardless of what else is installed elsewhere in node_modules.
+ * to a real installed npm jiti — a silent fallback there would make failing
+ * Go code look like it passed. Uses Node's own self-referencing-package
+ * resolution (this module's nearest package.json declares name "jiti"), so
+ * it holds regardless of what else is installed elsewhere in node_modules.
  */
 function assertFacadeResolution() {
   let resolved;

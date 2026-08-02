@@ -1,5 +1,5 @@
-# Judges need ONE obvious build path (Docker or make build); everything
-# else here is a one-line entry point into the real command it wraps.
+# One obvious build path (`make build` or `docker`); everything else here
+# is a one-line entry point into the real command it wraps.
 
 .PHONY: build daemon test smoke test-original fuzz-decode fuzz-path fuzz-differential bench bench-concurrency docker docker-smoke
 

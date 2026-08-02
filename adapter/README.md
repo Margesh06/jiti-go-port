@@ -1,6 +1,6 @@
 # `adapter/` — thin bridge (original suite → Go)
 
-Goal: hashed `tests/original/` pass against **jiti-go** without embedding Node inside Go (Rule 05).
+Goal: hashed `tests/original/` pass against **jiti-go** without embedding Node inside Go.
 
 ## Contract (anti-cheat)
 
@@ -20,7 +20,7 @@ Goal: hashed `tests/original/` pass against **jiti-go** without embedding Node i
    `stamp.build_id`; every later response is checked against that pin, and
    a mismatch fails the whole session rather than serving stale output.
 
-## What's actually here
+## Contents
 
 ```text
 adapter/

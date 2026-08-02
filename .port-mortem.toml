@@ -1,4 +1,4 @@
-# Port Mortem metadata — filled at kickoff after remeasure.
+# Track metadata: the exact source snapshot and scope this port targets.
 
 track = "C"
 track_pair = "TypeScript -> Go"
@@ -8,4 +8,4 @@ source_loc = 3818
 measured_at = "2026-07-31T18:00:00Z"
 team = ["Suraj-H", "Margesh06"]
 port_repo = "https://github.com/Margesh06/jiti-go-port"
-notes = "Track C primary lock (ADR-0005). Freeze scope from docs/port-mortem/plans/jiti-day0.md. Never fall back to Node jiti inside the adapter."
+notes = "Transform-first Go daemon (esbuild native API) behind an NDJSON protocol, with a thin Node adapter bridging the frozen original test suite to it. The adapter never falls back to a real npm jiti install if the daemon is unreachable."

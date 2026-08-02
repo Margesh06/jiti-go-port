@@ -6,7 +6,94 @@
 
 ## Why this port
 
-[jiti](https://github.com/unjs/jiti) is Node's runtime TypeScript/ESM loader — it transforms and evaluates modules on the fly instead of requiring a build step. This port keeps that shape but moves the actual transform engine into a long-lived Go daemon built on esbuild's native Go API, talking to a thin Node adapter over an NDJSON protocol on stdio. Node only ever hosts the original test suite and evaluates the transformed output (`vm.SourceTextModule`/`compileFunction`) — it never runs any part of the transform itself, and the Go binary never embeds or shells out to a JS runtime for its own logic. If the daemon is down, the adapter throws; it never silently falls back to a real npm `jiti` install.
+[jiti](https://github.com/unjs/jiti) is Node's runtime TypeScript/ESM loader — it transforms and evaluates modules on the fly instead of requiring a build step. You `import()` a `.ts` file and it just runs; no `tsc`, no bundler, no separate compile step.
+
+This port keeps that shape but moves the actual transform engine into a long-lived Go daemon built on esbuild's native Go API, talking to a thin Node adapter over an NDJSON protocol on stdio. Node only ever hosts the original test suite and evaluates the transformed output (`vm.SourceTextModule`/`compileFunction`) — it never runs any part of the transform itself, and the Go binary never embeds or shells out to a JS runtime for its own logic. If the daemon is down, the adapter throws; it never silently falls back to a real npm `jiti` install.
+
+## Results at a glance
+
+| Metric | Result |
+|---|---|
+| Original (frozen, unmodified) test suite | **30 / 31** — one deliberate, documented gap ([DECISIONS.md #11](DECISIONS.md)) |
+| Anti-cheat smoke suite | **10 / 10** |
+| Differential fuzz vs. real npm `jiti@2.7.0` | 89,192 mutated inputs / 60s, 174 divergences (0.20%), both directions honestly characterized ([fuzz/harness.md](fuzz/harness.md)) |
+| Concurrency soak | 8 parallel daemon connections, 30s, 20,983 request rounds, **zero** cross-talk or errors ([bench/concurrency-soak-log.txt](bench/concurrency-soak-log.txt)) |
+| Daemon cold start | ~6.2ms |
+| Transform latency (p50 / p99) | 0.26ms / 1.1ms |
+| Cache-hit latency (p99) | 0.128ms |
+| Cache-hit throughput | ~19,860 ops/s |
+| `unsafe` package usage | zero |
+| Documented divergences | 13 real entries ([DECISIONS.md](DECISIONS.md)) |
+
+All numbers above are real, measured runs (see [bench/methodology.md](bench/methodology.md)) — not placeholders, and not cherry-picked to hide the gaps.
+
+## How it works
+
+Nothing outside the Go process ever talks to esbuild directly — not the original test suite, not the adapter. Every request goes through the same fixed path:
+
+```mermaid
+flowchart LR
+    subgraph Node["Node process (adapter)"]
+        T["tests/original/<br/>(frozen upstream suite)"] --> F["facade.mjs<br/>createJiti()"]
+        F --> C["client.mjs<br/>DaemonClient"]
+        F --> E["eval.mjs<br/>vm.SourceTextModule /<br/>compileFunction"]
+    end
+    subgraph Go["Go process (daemon)"]
+        D["cmd/jiti-go<br/>NDJSON loop"] --> P["internal/protocol<br/>decode + stamp"]
+        P --> R["internal/resolve"]
+        P --> X["internal/transform<br/>(esbuild native API)"]
+        P --> Z["internal/cache<br/>(single-flight)"]
+        R --> I["internal/importer<br/>(import graph)"]
+        X --> I
+        Z --> I
+    end
+    C <-->|"NDJSON over stdin/stdout<br/>one JSON request/response per line"| D
+    E -.->|"evaluates the transformed<br/>JS text Go returns"| F
+```
+
+The daemon never touches Node; the adapter never touches esbuild directly. The only channel between them is that one NDJSON pipe — which is also exactly what the anti-cheat rule is built on: if that pipe has nothing on the other end, the adapter has no fallback path to reach for.
+
+### A single request, end to end
+
+```mermaid
+sequenceDiagram
+    participant V as Vitest test
+    participant F as facade.mjs
+    participant C as client.mjs
+    participant D as jiti-go daemon
+
+    V->>F: jiti.import("./fixture.ts")
+    F->>C: request({op: "import", path, root})
+    C->>D: {"id":"7","op":"import",...}\n
+    D->>D: resolve → transform (esbuild) → cache
+    D-->>C: {"id":"7","ok":true,"result":{...},"stamp":{...}}\n
+    C->>C: verify stamp matches pinned hello stamp
+    C-->>F: resolved response
+    F->>F: evaluate via vm.SourceTextModule / compileFunction
+    F-->>V: module namespace
+
+    Note over C,D: If the daemon process is down or exits,<br/>client.mjs rejects — it never falls back<br/>to a real npm "jiti" install.
+```
+
+The `stamp` on every reply (`esbuild_api`, `build_id`, `cache`) is pinned on the first `hello` handshake and checked on every response after — a daemon that gets rebuilt or hot-swapped mid-run fails loudly instead of silently serving mixed-provenance output.
+
+### Package map
+
+| Path | Role |
+|------|------|
+| `cmd/jiti-go/` | CLI + daemon entry — the NDJSON read/dispatch/write loop |
+| `internal/protocol/` | Wire types, strict decode, path-containment checks, build/esbuild stamps |
+| `internal/transform/` | esbuild's native Go API — CJS-first, ESM fallback for top-level await |
+| `internal/resolve/` | Specifier → absolute path: relative/alias resolution, extension probing, root containment |
+| `internal/cache/` | Content-addressed, single-flight compute cache (in-memory + optional filesystem tier) |
+| `internal/importer/` | Ties resolve+transform+cache together; walks the import graph, handles CJS↔ESM entry promotion |
+| `internal/daemon/` | Dispatches decoded requests to the managers above, builds responses |
+| `adapter/` | `facade.mjs` (createJiti), `client.mjs` (NDJSON client + anti-cheat), `eval.mjs`/`eval-helpers.mjs` (sandboxed evaluation) |
+| `tests/original/` | The hashed, unmodified upstream jiti test suite |
+| `tests/lib/` | CLI/facade entry points the original suite resolves against |
+| `fuzz/` | Go-native property fuzzers + differential harness against real npm `jiti` |
+| `bench/` | Methodology, real measured results, concurrency soak |
+| `.port-mortem.toml` | Track metadata (source SHA/LOC, team, submission repo) |
 
 ## One-command build
 
@@ -39,22 +126,4 @@ make bench              # writes bench/results.json
 make bench-concurrency  # concurrency soak; log → bench/concurrency-soak-log.txt
 ```
 
-See `fuzz/harness.md` and `bench/methodology.md` for what each measures and
-the latest real run's results.
-
-## Layout
-
-| Path | Purpose |
-|------|---------|
-| `cmd/jiti-go/` | CLI + daemon entry |
-| `internal/` | protocol, transform, resolve, cache, importer, daemon |
-| `adapter/` | Thin bridge so the original suite hits Go |
-| `tests/original/` | Hashed upstream suite |
-| `tests/lib/` | CLI/facade entry points the original suite resolves against |
-| `fuzz/` | Go-native + differential harnesses, findings, log |
-| `bench/` | Methodology + results |
-| `.port-mortem.toml` | Track metadata |
-
-## Demo
-
-5-minute video: build → original tests vs port → fuzz snippet → top DECISIONS.
+See `fuzz/harness.md` and `bench/methodology.md` for what each measures and the latest real run's results.

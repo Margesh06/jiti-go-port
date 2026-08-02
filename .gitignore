@@ -1,4 +1,4 @@
-# Binaries / local tool caches — adjust at kickoff
+# Binaries / local tool caches
 /bin/
 /dist/
 /node_modules/
