@@ -2,7 +2,8 @@
 
 > **Source:** https://github.com/unjs/jiti @ `fd3bb28`  
 > **Target:** Go  
-> **Team:** Suraj-H, Margesh06
+> **Team:** Suraj-H, Margesh06  
+> **Live playground:** https://jiti-go-playground.vercel.app — paste TypeScript, click Run, and watch live progress for every real step (isolated microVM boot, Go daemon, Node adapter). See the real type-stripped JavaScript the Go daemon produced, its provenance stamp (esbuild version, build id, cache hit/miss), and a link to the exact commit that ran — each request gets a fresh, network-isolated microVM, torn down immediately after.
 
 ## Why this port
 
