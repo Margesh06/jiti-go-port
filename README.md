@@ -28,6 +28,20 @@ This port keeps that shape but moves the actual transform engine into a long-liv
 
 All numbers above are real, measured runs (see [bench/methodology.md](bench/methodology.md)) — not placeholders, and not cherry-picked to hide the gaps.
 
+### jiti vs jiti-go, head to head
+
+One direct, same-machine, same-session comparison against the real npm `jiti@2.7.0` oracle, same fixture on both sides (see [bench/methodology.md](bench/methodology.md#jiti-vs-jiti-go-oracle-comparison) for full protocol and outlier handling):
+
+| Metric | jiti (real, Node/Babel) | jiti-go (Go daemon) | Delta |
+|---|---|---|---|
+| Process ready → first useful transform | 77.8ms | 4.8ms | jiti-go ~16x faster |
+| Resident memory (RSS) after warm corpus | 112.0MB | 19.19MB | jiti-go ~5.8x lower |
+| Cold transform latency, p50 | 0.024ms | 0.267ms | real jiti ~11x faster |
+| Cold transform latency, p99 | 0.135ms | 0.876ms | real jiti ~6.5x faster |
+| Cold transform throughput (sequential) | 45,907 ops/s | 2,606 ops/s | real jiti ~17.6x higher |
+
+Not a clean sweep, deliberately reported both ways: jiti-go wins the two things that matter for its actual use case (start once, run lean); real jiti's warmed Babel/V8 path wins raw per-call transform throughput on this fixture. See the methodology doc for the honest (unverified) hypothesis on why.
+
 ## How it works
 
 Nothing outside the Go process ever talks to esbuild directly — not the original test suite, not the adapter. Every request goes through the same fixed path:
